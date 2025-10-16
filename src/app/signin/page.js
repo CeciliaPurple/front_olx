@@ -1,9 +1,35 @@
+"use client"
 import styles from './signin.module.css'
-import Link from 'next/link'
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebookF } from "react-icons/fa";
+import { use, useState } from 'react';
+import { signInWithGooglePopup } from '../../firebase';
 
 export default function Signin() {
+    const [loading, setloading] = useState(false);
+    const [user, setUser] = useState(null);
+    const [error, setError] = useState(null);
+
+    async function handleGoogleSignIn() {
+        setloading(true);
+        setError(null);
+        try {
+            const userObj = await signInWithGooglePopup();
+            setUser({
+                name: userObj.displayName,
+                email: userObj.email,
+                photoURL: userObj.photoURL,
+                uid: userObj.uid,
+            })
+            console.log('Usuário logado', userObj);
+        } catch (err) {
+            console.error('Erro ao logar com Google:', err);
+            setError(err.massege || 'Erro no login');
+        } finally {
+            setloading(false);
+        }
+    }
+
     return (
         <div className={styles.container}>
             <div className={styles.card}>
@@ -11,7 +37,12 @@ export default function Signin() {
                 <p>Acesse e aproveite uma experiência segura dentro da MCO</p>
 
                 <div className={styles.socialLogin}>
-                    <button className={styles.google}>
+                    <button
+                        className={styles.google}
+                        onClick={handleGoogleSignIn}
+                        disabled={loading}
+                        aria-label='Entrar com Google'
+                    >
                         <FcGoogle size={24} />
                     </button>
                     <button className={styles.facebook}>
@@ -28,13 +59,13 @@ export default function Signin() {
 
                 <button className={styles.loginBtn}>Acessar</button>
                 <p className={styles.register}>
-                    Não tem uma conta? <a href='#'>Cadastre-se</a>
+                    Não tem uma conta? <a href='/signup'>Cadastre-se</a>
                 </p>
             </div>
 
             <p className={styles.terms}>
-                Ao continuar, você concorda com nossos <a href='#'>Termos de Serviço</a> e a <a 
-                href='#'>Política de Privacidade</a> da MCO e seus parceiros, e em
+                Ao continuar, você concorda com nossos <a href='#'>Termos de Serviço</a> e a <a
+                    href='#'>Política de Privacidade</a> da MCO e seus parceiros, e em
                 receber comunicações da MCO.
             </p>
         </div>
