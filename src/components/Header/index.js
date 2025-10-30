@@ -1,8 +1,23 @@
-import styles from './Header.module.css'
-import Link from 'next/link'
-import { IoSearch } from 'react-icons/io5'
+"use client"
+import styles from './Header.module.css';
+import Link from 'next/link';
+import { IoSearch } from 'react-icons/io5';
+import { use, useEffect, useState } from 'react';
+import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
+import { app } from '../../firebase';
 
 export default function Header() {
+
+    const [user, setUser] = useState(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const auth = getAuth(app);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+        })
+    })
+
     return (
         <header className={styles.header}>
             {/*Logo*/}
